@@ -1,6 +1,6 @@
 # design-tokens
 
-The single home of design token values: shared physics, one token file per world, two modes. Format: [DTCG 2025.10](https://www.designtokens.org/tr/2025.10/format/) with the [Resolver module](https://www.designtokens.org/tr/2025.10/resolver/). Build: [Terrazzo](https://terrazzo.app).
+design-tokens is the single home of design token values, the one place every theme and film reads its palette, type scale and motion from. It holds the shared physics (layout, type, motion, material and the other values every world shares), one token file per world (the six Gazette world themes: Carrier, Chassis, Chronicle, Folio, Lattice and Nocturne) and two colour modes. Format: [DTCG 2025.10](https://www.designtokens.org/tr/2025.10/format/) with the [Resolver module](https://www.designtokens.org/tr/2025.10/resolver/). Build: [Terrazzo](https://terrazzo.app).
 
 ## Name and place
 
@@ -19,8 +19,8 @@ In a Pale checkout, open `packages/design/INDEX.md` for Pale Design (`pale.desig
 3. **Design every state.** A colour role has a light and a dark form in each world. Motion has its designed reduced form, including the world's expressive counterpart. Check light and dark with both motion preferences; [motion](#motion) distinguishes transition values from waits and playback gates.
 4. **Use the format's types and units.** Dimensions use `px` or `rem`; durations use `ms` or `s`. Other supported units and numeric axis coordinates follow [units and enumerations](#units-and-enumerations). Preserve the difference between a length and a coefficient so the consumer converts it once.
 5. **Build the output.** Edit token sources and their producer, then regenerate `dist/`. Media and container queries use the generated literal layout values described under [consuming](#consuming), rather than custom properties or copied numbers.
-6. **Check the consumers of a changed value.** Trace its aliases and derived outputs, then follow [consumer capture verification](#consumer-capture-verification) through the six implemented sites and any affected neutral fixture or film composition. Compare the affected states with the accepted design. A source or build check establishes only what it exercises.
-7. **Describe the role once, then the choice.** Shared world-role meanings live in `tokens/world.roles.json`; a world’s `$description` explains its value choice. Other tokens keep their meaning beside their value. Keep lasting design reasons beside their owning roles here; changes, sources, verification and approval belong in Git history and review evidence. Repeated history in a value file does not explain its current use.
+6. **Check the consumers of a changed value.** Trace its aliases and derived outputs, then follow [consumer capture verification](#check-the-build-and-its-consumers) through the six implemented sites and any affected neutral fixture or film composition. Compare the affected states with the accepted design. A source or build check covers only what it runs.
+7. **Describe the role once, then the choice.** Shared world-role meanings live in `tokens/world.roles.json`; a world’s `$description` explains its value choice. Other tokens keep their meaning beside their value. Keep lasting design reasons beside their owning roles here; changes, sources, checks and approvals belong in Git history and review. A value file explains its current use, and its history stays in Git.
 
 Article prose and its responsive column use `layout.reading-measure`; encounter introductions use `layout.encounter.copy-measure`. Their `em` values match 62 and 34 zero advances of the reading face, Instrument Sans (666 units per 1,000), keeping the accepted widths while a fallback font loads. The generic `layout.measure` stays in `ch` for consumers whose width follows their own face, including display headings. Recheck the reading measures if the reading face changes.
 
@@ -107,9 +107,9 @@ npm run explain -- world.illumination.key --world lattice --mode dark --output f
 
 The command returns the resolved value and description, then the authored source layers and complete effective alias chain with repository-relative files. Source layers stay in resolution order, including inherited metadata and partial overrides; the top-level fields show their merged result. For a world role, the shared definition and the world’s particular reason remain separate source layers, so an override never hides the role’s meaning. It also explains pattern metadata such as `world.mode.default`; unknown names or contexts fail explicitly. Omitted selections use `resolver.json` defaults. Run it in the producer bound by the consuming workspace so the explanation describes the same installation as the generated file.
 
-`npm run check:frames` checks the generated outputs and their source inventory. Changing a token without rebuilding makes the frame handoff stale. Scene timing, subject coordinates and product claims remain in their composition and source records; they do not become shared token values.
+`npm run check:frames` checks the generated outputs and their source inventory. Changing a token without rebuilding makes the frame handoff stale.
 
-Gazette themes currently capture the built CSS and SCSS for local rendering. A tagged token release remains a separate delivery step; downstream consumers do not author their own values. The colour-mode blocks key on `data-mode`, and the enclave scopes on `data-world`. See the `gazette-theme-base` repository's `docs/attributes.md` for current writers and unbuilt attributes, and its `AGENTS.md` for the shared theme contract.
+Gazette themes currently capture the built CSS and SCSS for local rendering; a tagged token release is a separate delivery step. Downstream consumers do not author their own values. The colour-mode blocks key on `data-mode`, and the enclave scopes on `data-world`. See the `gazette-theme-base` repository's `docs/attributes.md` for current writers and unbuilt attributes, and its `AGENTS.md` for the shared theme contract.
 
 Media and container queries cannot read custom properties, so `@media` and `@container` conditions use the literal SCSS variables in the separate partial `dist/scss/_layout.scss` (`$layout-breakpoint-compact`, `$layout-container-rail`, `$layout-test-width-phone: 390px;`, the field, margins, fluid range, shell and preview widths). The breakpoints and container thresholds are where layouts recompose; the test widths are verification widths, never breakpoints. `$layout-breakpoint-compact` is also the space side of a placed region's context: below it the region resolves as mobile. At and above it, the pointer and hover media features decide.
 
@@ -123,15 +123,13 @@ npm install
 npm run build
 ```
 
-Token sources describe values and meaning; the relevant sections above explain the lasting choices. Owner approval and verification keep their own scoped evidence.
-
 ## Comparing worlds
 
 `npm run build` generates `dist/worlds.md` and its complete typed data in `dist/worlds.json`. Every named world comes from the resolver, on the nine axes in the same order as the world briefs. Neutral remains a fixture binding. The view uses the web context in light and dark; full and reduced motion show their own expressive roles, with the reduced easing replacing the full expressive spring. Emission decay follows the same selected motion form.
 
-Read the table beside each world’s `WORLD.md`: it compares declared positions, including treatments that are not yet drawn. `npm run check:worlds` reads the generated data and flags any pair whose non-colour positions are identical in a state. Different values or pattern names establish a source difference, not a visually distinct treatment. The rendered comparison still uses equivalent content, suppressed accent, quiet reading and opened controls in all four states. Keep that visual finding with the existing design review; do not turn a count of differing axes into an approval score.
+Read the table beside each world’s `WORLD.md`: it compares declared positions, including treatments that are not yet drawn. `npm run check:worlds` reads the generated data and flags any pair whose non-colour positions are identical in a state. Different values or pattern names show that the sources differ; whether two worlds look different is judged in the rendered comparison, which uses equivalent content, suppressed accent, quiet reading and opened controls in all four states. Keep what that comparison shows with the existing design review, and use a count of differing axes as a source check only.
 
-## Consumer capture verification
+## Check the build and its consumers
 
 Run `npm run build` to resolve aliases and generate the web and frame outputs. `npm run check:frames` checks frame outputs against their source inventory. `npm run check:worlds` compares the generated world positions. `node --test scripts/*.test.mjs` adds resolver, joint-view and CSS checks. The enclave and motion tests need Playwright and a Chromium browser. If Playwright lives in another workspace, set `PLAYWRIGHT_MODULE` to the installed module; `PLAYWRIGHT_CHANNEL` can select an installed browser channel such as `chrome`.
 
